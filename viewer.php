@@ -10,7 +10,6 @@ function render_viewer($sort_type, $current_page)
     $pdo = get_pdo();
     $items_per_page = 10;
 
-    // Определяем порядок сортировки через массив
     $sorting_options = [
         'last_name' => 'last_name ASC, first_name ASC',
         'birthdate' => 'birthdate ASC', 
@@ -22,7 +21,6 @@ function render_viewer($sort_type, $current_page)
         $sort_type = 'created';
     }
 
-    // Получаем общее количество записей
     $count_query = $pdo->query('SELECT COUNT(*) FROM contacts');
     $total_records = (int)$count_query->fetchColumn();
 
@@ -34,12 +32,10 @@ function render_viewer($sort_type, $current_page)
                 </div>';
     }
 
-    // Рассчитываем пагинацию
     $total_pages = (int)ceil($total_records / $items_per_page);
     $current_page = max(1, min($current_page, $total_pages));
     $offset_value = ($current_page - 1) * $items_per_page;
 
-    // Получаем данные для текущей страницы
     $data_query = "SELECT * FROM contacts ORDER BY $order_clause LIMIT :limit OFFSET :offset";
     $data_statement = $pdo->prepare($data_query);
     $data_statement->bindValue(':limit', $items_per_page, PDO::PARAM_INT);
